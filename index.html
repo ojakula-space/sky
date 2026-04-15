@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>✨ Perekond Ojaküla – Bossirünnak ✨</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0b0c1e 0%, #1a1e3a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 8px;
+        }
+        .game-container {
+            background: #10132b;
+            border-radius: 36px;
+            padding: 16px 12px 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 0 2px #4f5b9e inset, 0 0 15px #7aa5ff;
+            max-width: 600px;
+            width: 100%;
+        }
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 0 6px;
+        }
+        .lang-selector {
+            display: flex;
+            gap: 8px;
+            background: #1e2340;
+            padding: 5px 10px;
+            border-radius: 40px;
+            box-shadow: inset 0 2px 5px #00000055, 0 4px 6px #00000033;
+        }
+        .lang-btn {
+            background: #2c3460;
+            border: none;
+            color: #ccd9ff;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 6px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #0f1322, 0 2px 6px black;
+            transition: all 0.1s;
+            border: 1px solid #6f85d4;
+            text-shadow: 0 1px 2px black;
+        }
+        .lang-btn.active {
+            background: #f5c542;
+            color: #13182e;
+            box-shadow: 0 0 12px #fbbf24, 0 3px 0 #a05f10;
+            border-color: #ffe28c;
+            transform: scale(0.98);
+        }
+        .stats {
+            display: flex;
+            gap: 12px;
+            background: #1b2140c9;
+            backdrop-filter: blur(3px);
+            padding: 6px 18px;
+            border-radius: 60px;
+            border: 1px solid #6d88e0;
+            box-shadow: inset 0 0 8px #00000077;
+        }
+        .hp-bar {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .hp-heart {
+            font-size: 24px;
+            filter: drop-shadow(0 0 6px #ff6b9d);
+        }
+        .boss-indicator {
+            background: #d94f4f;
+            padding: 4px 14px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 2px 3px black;
+            box-shadow: 0 0 12px #ff5e5e;
+            letter-spacing: 1px;
+            font-size: 14px;
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 360 / 600;
+            background: radial-gradient(circle at 50% 30%, #18244b, #030514);
+            border-radius: 28px;
+            box-shadow: inset 0 0 30px #00000099, 0 12px 18px -6px black, 0 0 0 3px #3b4680;
+            touch-action: none;  /* prevents scroll/pinch on canvas */
+            cursor: crosshair;
+        }
+        .control-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 14px 8px 4px;
+        }
+        .skill-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        .skill-btn {
+            background: #20284f;
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            padding: 10px 20px;
+            border-radius: 48px;
+            box-shadow: 0 5px 0 #0d0f1e, 0 4px 12px black;
+            border: 1px solid #7f96f0;
+            transition: 0.05s linear;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            touch-action: manipulation;
+        }
+        .skill-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0d0f1e, 0 4px 10px black;
+        }
+        .skill-btn.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            filter: grayscale(0.6);
+        }
+        .restart-btn {
+            background: #b9573f;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 1px 3px black;
+            box-shadow: 0 5px 0 #582e1e, 0 4px 8px black;
+            border: 1px solid #ffae8a;
+            cursor: pointer;
+            font-size: 16px;
+            touch-action: manipulation;
+        }
+        .restart-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #3a1e13, 0 4px 8px black;
+        }
+        .footer-note {
+            text-align: center;
+            margin-top: 14px;
+            color: #b7c6ff;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            font-size: 15px;
+            text-shadow: 0 2px 6px black;
+        }
+        .mobile-tip {
+            color: #a5b9ff;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        @media (max-width: 480px) {
+            .skill-btn { padding: 8px 14px; font-size: 16px; }
+            .restart-btn { padding: 8px 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <!-- keelevalik ja staatus -->
+    <div class="header">
+        <div class="lang-selector">
+            <button class="lang-btn active" data-lang="et">🇪🇪 EE</button>
+            <button class="lang-btn" data-lang="en">🇬🇧 EN</button>
+            <button class="lang-btn" data-lang="ru">🇷🇺 RU</button>
+        </div>
+        <div class="stats">
+            <div class="hp-bar" id="hpDisplay">
+                <span class="hp-heart">❤️</span><span id="hpCount">3</span>
+            </div>
+            <div class="boss-indicator" id="bossLabel">👾 BOSS</div>
+        </div>
+    </div>
+
+    <!-- mängu canvas -->
+    <canvas id="gameCanvas" width="360" height="600"></canvas>
+
+    <!-- skillid + restart -->
+    <div class="control-panel">
+        <div class="skill-buttons">
+            <button class="skill-btn" id="skill1Btn">💥 <span id="skill1Text">LAINE</span></button>
+            <button class="skill-btn" id="skill2Btn">🛡️ <span id="skill2Text">KILP</span></button>
+        </div>
+        <button class="restart-btn" id="restartButton">🔄 <span id="restartText">UUS MÄNG</span></button>
+    </div>
+    <div class="footer-note">
+        ⚡ Perekond Ojaküla ⚡ <span class="mobile-tip" id="touchHint">👆 liiguta sõrme</span>
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        // ---------- KEELTE SÕNASTIK ----------
+        const translations = {
+            et: {
+                boss: '👾 BOSS',
+                skill1: 'LAINE',
+                skill2: 'KILP',
+                restart: 'UUS MÄNG',
+                touch: '👆 liiguta sõrme',
+                win: '🎉 VÕIT! Boss alistatud! 🎉',
+                lose: '💀 MÄNG LÄBI 💀',
+                waveDesc: 'Lainepomm'
+            },
+            en: {
+                boss: '👾 BOSS',
+                skill1: 'WAVE',
+                skill2: 'SHIELD',
+                restart: 'NEW GAME',
+                touch: '👆 drag to move',
+                win: '🎉 VICTORY! Boss defeated! 🎉',
+                lose: '💀 GAME OVER 💀',
+                waveDesc: 'Wave bomb'
+            },
+            ru: {
+                boss: '👾 БОСС',
+                skill1: 'ВОЛНА',
+                skill2: 'ЩИТ',
+                restart: 'НОВАЯ ИГРА',
+                touch: '👆 води пальцем',
+                win: '🎉 ПОБЕДА! Босс побеждён! 🎉',
+                lose: '💀 ИГРА ОКОНЧЕНА 💀',
+                waveDesc: 'Волна'
+            }
+        };
+
+        let currentLang = 'et';
+        // DOM elemendid tõlkeks
+        const bossLabel = document.getElementById('bossLabel');
+        const skill1Text = document.getElementById('skill1Text');
+        const skill2Text = document.getElementById('skill2Text');
+        const restartText = document.getElementById('restartText');
+        const touchHint = document.getElementById('touchHint');
+        const hpCountSpan = document.getElementById('hpCount');
+
+        // nupud
+        const langBtns = document.querySelectorAll('.lang-btn');
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const skill1Btn = document.getElementById('skill1Btn');
+        const skill2Btn = document.getElementById('skill2Btn');
+        const restartBtn = document.getElementById('restartButton');
+
+        // Mängu olek
+        let player = { x: 180, y: 520, radius: 14 };
+        let lives = 3;
+        let bullets = [];
+        let enemies = [];
+        let boss = null;
+        let bossActive = false;
+        let bossDefeated = false;
+        let gameOver = false;
+        let victory = false;
+        let waveSkillCooldown = 0;        // kaadrid
+        let shieldActive = false;
+        let shieldTimer = 0;
+        const MAX_SHIELD = 180; // ~3 sek (60fps)
+        let frame = 0;
+        let enemySpawnTimer = 0;
+        
+        // bossi stats
+        const BOSS_MAX_HP = 30;
+        let bossHp = BOSS_MAX_HP;
+
+        // liikumine (mobiil + hiir)
+        let pointerActive = false;
+        let pointerX = player.x;
+
+        // ---- abifunktsioonid keelele ----
+        function applyLanguage(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+            bossLabel.textContent = t.boss;
+            skill1Text.textContent = t.skill1;
+            skill2Text.textContent = t.skill2;
+            restartText.textContent = t.restart;
+            touchHint.textContent = t.touch;
+            // uuendame ka nuppude aktiivsust
+            langBtns.forEach(btn => {
+                if(btn.dataset.lang === lang) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+        }
+
+        langBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                applyLanguage(btn.dataset.lang);
+            });
+        });
+
+        // ----- mängu lähtestamine -----
+        function resetGame() {
+            player = { x: 180, y: 520, radius: 14 };
+            lives = 3;
+            bullets = [];
+            enemies = [];
+            boss = null;
+            bossActive = false;
+            bossDefeated = false;
+            gameOver = false;
+            victory = false;
+            waveSkillCooldown = 0;
+            shieldActive = false;
+            shieldTimer = 0;
+            bossHp = BOSS_MAX_HP;
+            enemySpawnTimer = 0;
+            pointerX = player.x;
+            updateHpDisplay();
+            // skill nupud lubatud
+            skill1Btn.classList.remove('disabled');
+            skill2Btn.classList.remove('disabled');
+        }
+
+        function updateHpDisplay() {
+            hpCountSpan.textContent = lives;
+        }
+
+        // ----- BOSS SPAWN -----
+        function spawnBoss() {
+            if (bossActive || bossDefeated || gameOver) return;
+            bossActive = true;
+            boss = {
+                x: 180, y: 70,
+                radius: 32,
+                hp: bossHp,
+                maxHp: BOSS_MAX_HP,
+                speed: 1.1,
+                pattern: 0
+            };
+            // tühjenda vaenlased, et bossile keskenduda
+            enemies = [];
+        }
+
+        // ----- mänguloogika uuendamine ----
+        function update() {
+            if (gameOver || victory) return;
+
+            // 1. liiguta mängijat pointeri järgi
+            const targetX = Math.min(canvas.width - player.radius, Math.max(player.radius, pointerX));
+            player.x = targetX;
+
+            // 2. lisa kuulid automaatselt (automaattuli)
+            if (frame % 5 === 0) {
+                bullets.push({ x: player.x, y: player.y - 10, radius: 5, speed: -7 });
+            }
+
+            // 3. wave skill cooldown
+            if (waveSkillCooldown > 0) waveSkillCooldown--;
+
+            // 4. kilbi timer
+            if (shieldActive) {
+                shieldTimer--;
+                if (shieldTimer <= 0) shieldActive = false;
+            }
+
+            // 5. liiguta kuule
+            for (let i = bullets.length-1; i>=0; i--) {
+                bullets[i].y += bullets[i].speed;
+                if (bullets[i].y + bullets[i].radius < 0) {
+                    bullets.splice(i,1);
+                    continue;
+                }
+            }
+
+            // 6. vaenlaste loogika (kui boss pole aktiivne)
+            if (!bossActive && !bossDefeated) {
+                // spawn tavalisi vaenlasi
+                enemySpawnTimer--;
+                if (enemySpawnTimer <= 0) {
+                    let ex = 20 + Math.random() * (canvas.width - 40);
+                    enemies.push({
+                        x: ex, y: -20,
+                        radius: 12,
+                        speed: 2.2 + Math.random() * 1.8,
+                        hp: 1
+                    });
+                    enemySpawnTimer = 25 + Math.floor(Math.random() * 20);
+                }
+
+                // liiguta vaenlasi
+                for (let i=enemies.length-1; i>=0; i--) {
+                    const e = enemies[i];
+                    e.y += e.speed;
+                    if (e.y - e.radius > canvas.height + 30) {
+                        enemies.splice(i,1);
+                        continue;
+                    }
+                    // kokkupõrge mängijaga (kui pole kilpi)
+                    if (!shieldActive && !gameOver) {
+                        const dx = e.x - player.x, dy = e.y - player.y;
+                        const dist = Math.sqrt(dx*dx+dy*dy);
+                        if (dist < e.radius + player.radius) {
+                            lives--;
+                            updateHpDisplay();
+                            enemies.splice(i,1);
+                            if (lives <= 0) {
+                                gameOver = true;
+                                lives = 0;
+                                updateHpDisplay();
+                            }
+                            continue;
+                        }
+                    }
+                }
+
+                // kontrolli, kas peaks boss spawnima (pärast 15 vaenlase tapmist vms, aga teeme 25 kaadri pärast, aga parem: kui vaenlasi tapetud piisavalt? teeme lihtsalt: kui mäng kestab piisavalt kaua ja bossi pole)
+                // lihtne: kui frame > 300 ja boss pole olnud, spawni boss.
+                if (frame > 300 && !bossActive && !bossDefeated && enemies.length < 8) {
+                    spawnBoss();
+                }
+            }
+
+            // 7. BOSS logic
+            if (bossActive && boss) {
+                // boss liikumine
+                boss.pattern = (boss.pattern + 0.02) % (Math.PI*2);
+                boss.x = 180 + Math.sin(boss.pattern * 1.7) * 120;
+                boss.y = 70 + Math.sin(boss.pattern * 0.9) * 30;
+                
+                // boss tulistab
+                if (frame % 18 === 0) {
+                    for (let ang = 0; ang < 2*Math.PI; ang+= Math.PI/4) {
+                        enemies.push({
+                            x: boss.x, y: boss.y,
+                            radius: 8,
+                            speed: 2.3,
+                            hp: 1,
+                            vx: Math.cos(ang)*2.8,
+                            vy: Math.sin(ang)*2.8
+                        });
+                    }
+                }
+
+                // bossi kuulid liiguvad eraldi (neid hoitakse samas enemies massiivis)
+                for (let i=enemies.length-1; i>=0; i--) {
+                    const e = enemies[i];
+                    if (e.vx !== undefined) {
+                        e.x += e.vx;
+                        e.y += e.vy;
+                        if (e.x < -30 || e.x > canvas.width+30 || e.y > canvas.height+40 || e.y < -40) {
+                            enemies.splice(i,1);
+                            continue;
+                        }
+                    } else {
+                        e.y += e.speed;
+                    }
+                    // kokkupõrge mängija ja bossi kuulidega
+                    if (!shieldActive && !gameOver && !victory) {
+                        const dx = e.x - player.x, dy = e.y - player.y;
+                        const dist = Math.sqrt(dx*dx+dy*dy);
+                        if (dist < e.radius + player.radius) {
+                            lives--;
+                            updateHpDisplay();
+                            enemies.splice(i,1);
+                            if (lives <= 0) { gameOver = true; lives=0; updateHpDisplay(); }
+                            continue;
+                        }
+                    }
+                }
+
+                // kuulid vs boss
+                for (let i=bullets.length-1; i>=0; i--) {
+                    const b = bullets[i];
+                    const dx = b.x - boss.x, dy = b.y - boss.y;
+                    const dist = Math.sqrt(dx*dx+dy*dy);
+                    if (dist < boss.radius + b.radius) {
+                        boss.hp -= 1;
+                        bullets.splice(i,1);
+                        if (boss.hp <= 0) {
+                            bossActive = false;
+                            bossDefeated = true;
+                            victory = true;
+                            boss = null;
+                        }
+                        continue;
+                    }
+                }
+            } else {
+                // tavaline kuul vs vaenlane
+                for (let i=bullets.length-1; i>=0; i--) {
+                    for (let j=enemies.length-1; j>=0; j--) {
+                        const b = bullets[i];
+                        const e = enemies[j];
+                        if (!b) continue;
+                        const dx = b.x - e.x, dy = b.y - e.y;
+                        const dist = Math.sqrt(dx*dx+dy*dy);
+                        if (dist < e.radius + b.radius) {
+                            bullets.splice(i,1);
+                            enemies.splice(j,1);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // kontrolli võitu
+            if (bossDefeated && victory) {
+                // juba victory
+            }
+
+            // uuenda boss label
+            if (bossActive && boss) {
+                bossLabel.textContent = `👾 BOSS ${boss.hp}/${boss.maxHp}`;
+            } else if (bossDefeated) {
+                bossLabel.textContent = `✅ ${translations[currentLang].win.split(' ')[0]}`;
+            } else {
+                bossLabel.textContent = translations[currentLang].boss;
+            }
+
+            frame++;
+        }
+
+        // ----- JOONISTAMINE (värviline!)-----
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // taustatähed
+            ctx.fillStyle = "#FFF9E6";
+            for (let i=0; i<30; i++) {
+                let sx = (i*23 + frame)%canvas.width;
+                let sy = (i*13)%canvas.height;
+                ctx.beginPath();
+                ctx.arc(sx, sy, 1.5, 0, Math.PI*2);
+                ctx.fillStyle = `rgba(255,240,180,${0.6+0.4*Math.sin(frame*0.02+i)})`;
+                ctx.fill();
+            }
+
+            // ---- mängija lennuk (värviline) ----
+            ctx.shadowColor = '#3ecfff';
+            ctx.shadowBlur = 18;
+            ctx.beginPath();
+            ctx.moveTo(player.x, player.y-20);
+            ctx.lineTo(player.x-14, player.y+6);
+            ctx.lineTo(player.x-4, player.y+2);
+            ctx.lineTo(player.x-4, player.y+14);
+            ctx.lineTo(player.x, player.y+10);
+            ctx.lineTo(player.x+4, player.y+14);
+            ctx.lineTo(player.x+4, player.y+2);
+            ctx.lineTo(player.x+14, player.y+6);
+            ctx.closePath();
+            const gradient = ctx.createLinearGradient(player.x-10, player.y-10, player.x+10, player.y+10);
+            gradient.addColorStop(0, '#f6d743');
+            gradient.addColorStop(1, '#ff8c42');
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            ctx.strokeStyle = '#fff9e0';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // kilbi efekt
+            if (shieldActive) {
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, 24, 0, Math.PI*2);
+                ctx.strokeStyle = '#6ef0ff';
+                ctx.lineWidth = 5;
+                ctx.shadowBlur = 28;
+                ctx.shadowColor = '#00e0ff';
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            // kuulid (värvilised)
+            for (let b of bullets) {
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius-1, 0, 2*Math.PI);
+                ctx.fillStyle = '#FFE484';
+                ctx.shadowBlur = 14;
+                ctx.shadowColor = '#ffbb00';
+                ctx.fill();
+                ctx.fillStyle = '#FFB347';
+                ctx.arc(b.x, b.y, b.radius-3, 0, 2*Math.PI);
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+
+            // vaenlased
+            for (let e of enemies) {
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = '#ff3b3b';
+                if (e.vx !== undefined) { // bossi kuul
+                    ctx.fillStyle = '#d94f9c';
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, e.radius-1, 0, 2*Math.PI);
+                    ctx.fill();
+                } else {
+                    const grad = ctx.createRadialGradient(e.x-3, e.y-3, 2, e.x, e.y, e.radius);
+                    grad.addColorStop(0, '#d64545');
+                    grad.addColorStop(1, '#941f1f');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, e.radius, 0, 2*Math.PI);
+                    ctx.fill();
+                    ctx.fillStyle = '#511010';
+                    ctx.beginPath();
+                    ctx.arc(e.x-2, e.y-2, 4, 0, 2*Math.PI);
+                    ctx.fill();
+                }
+            }
+
+            // BOSS (kui olemas)
+            if (bossActive && boss) {
+                ctx.shadowBlur = 30;
+                ctx.shadowColor = '#c44eff';
+                // suur bossi laev
+                ctx.fillStyle = '#b23b9e';
+                ctx.beginPath();
+                ctx.ellipse(boss.x, boss.y, boss.radius, boss.radius*0.9, 0, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = '#e67eda';
+                ctx.beginPath();
+                ctx.ellipse(boss.x-5, boss.y-5, 10, 8, 0, 0, Math.PI*2);
+                ctx.fill();
+                // silmad
+                ctx.fillStyle = '#f2f2f2';
+                ctx.beginPath();
+                ctx.arc(boss.x-12, boss.y-8, 6, 0, 2*Math.PI);
+                ctx.fill();
+                ctx.fillStyle = '#000';
+                ctx.beginPath();
+                ctx.arc(boss.x-15, boss.y-10, 3, 0, 2*Math.PI);
+                ctx.fill();
+                // hp riba
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#222233';
+                ctx.fillRect(boss.x-40, boss.y-42, 80, 10);
+                const hpPercent = boss.hp / boss.maxHp;
+                ctx.fillStyle = '#ff4d6d';
+                ctx.fillRect(boss.x-40, boss.y-42, 80 * hpPercent, 10);
+            }
+            ctx.shadowBlur = 0;
+
+            // game over / victory teated
+            if (gameOver) {
+                ctx.font = 'bold 26px "Segoe UI", system-ui';
+                ctx.fillStyle = '#ffcaca';
+                ctx.shadowColor = '#b00000';
+                ctx.shadowBlur = 14;
+                ctx.fillText(translations[currentLang].lose, 40, 300);
+                ctx.shadowBlur = 0;
+            } else if (victory) {
+                ctx.font = 'bold 24px "Segoe UI"';
+                ctx.fillStyle = '#b5ffa0';
+                ctx.shadowColor = '#1fa02e';
+                ctx.shadowBlur = 18;
+                ctx.fillText(translations[currentLang].win, 18, 300);
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        // ------ pointeri sündmused (mobiil + hiir) ------
+        function handlePointerMove(e) {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let clientX = e.clientX;
+            if (e.touches) clientX = e.touches[0].clientX;
+            const canvasX = (clientX - rect.left) * scaleX;
+            pointerX = Math.min(canvas.width - player.radius, Math.max(player.radius, canvasX));
+        }
+
+        function handlePointerDown(e) {
+            e.preventDefault();
+            handlePointerMove(e);
+        }
+
+        canvas.addEventListener('touchstart', handlePointerDown, {passive: false});
+        canvas.addEventListener('touchmove', handlePointerMove, {passive: false});
+        canvas.addEventListener('touchend', (e) => e.preventDefault());
+        canvas.addEventListener('mousemove', handlePointerMove);
+        canvas.addEventListener('mousedown', handlePointerDown);
+        canvas.addEventListener('mouseenter', (e) => { pointerX = player.x; });
+
+        // ---- oskuste nupud ----
+        function useWaveSkill() {
+            if (gameOver || victory) return;
+            if (waveSkillCooldown > 0) return;
+            waveSkillCooldown = 90; // 1.5sek
+            // lainepomm: kahjusta kõiki vaenlasi ja bossi
+            for (let i=enemies.length-1; i>=0; i--) {
+                enemies.splice(i,1);
+            }
+            if (bossActive && boss) {
+                boss.hp = Math.max(0, boss.hp - 8);
+                if (boss.hp <= 0) {
+                    bossActive = false;
+                    bossDefeated = true;
+                    victory = true;
+                    boss = null;
+                }
+            }
+        }
+
+        function useShieldSkill() {
+            if (gameOver || victory) return;
+            shieldActive = true;
+            shieldTimer = MAX_SHIELD;
+        }
+
+        skill1Btn.addEventListener('click', () => { useWaveSkill(); });
+        skill2Btn.addEventListener('click', () => { useShieldSkill(); });
+
+        restartBtn.addEventListener('click', () => {
+            resetGame();
+            frame = 0;
+            enemySpawnTimer = 15;
+        });
+
+        // mängutsükkel
+        function gameLoop() {
+            if (!gameOver && !victory) {
+                update();
+            }
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // initsialiseerimine
+        resetGame();
+        applyLanguage('et');
+        gameLoop();
+
+        // lisa autor märkus on juba footers, aga css all.
+        // Veendu, et keeled uuendaks boss labelit jooksvalt
+        setInterval(() => {
+            // värskenda bossi label keele järgi, kui pole boss aktiivne
+            if (!bossActive && !bossDefeated) bossLabel.textContent = translations[currentLang].boss;
+            else if (bossDefeated) bossLabel.textContent = `✅ ${translations[currentLang].win.split(' ')[0]}`;
+        }, 100);
+    })();
+</script>
+</body>
+</html>
